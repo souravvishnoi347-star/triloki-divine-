@@ -174,38 +174,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-async function handleInquirySubmit(event) {
+function handleInquirySubmit(event) {
     event.preventDefault();
     const form = event.target;
     const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
-    
-    // Disable button to prevent double submission
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
 
-    try {
-        // Send to backend database
-        const response = await fetch('/api/inquiry', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
-        const result = await response.json();
+    const pkgName = (data.package || '').trim();
+    const lines = [
+        pkgName ? `Hi, humko "${pkgName}" package book karna hai.` : 'Hi, humko ek tour package book karna hai.',
+        `Name: ${(data.name || '').trim()}`,
+        `Phone: ${(data.phone || '').trim()}`
+    ];
+    if (data.email && data.email.trim()) {
+        lines.push(`Email: ${data.email.trim()}`);
+    }
 
-        if (result.success) {
-            alert('Thank you! We will contact you soon.');
-            form.reset();
-            if (typeof closeModal === 'function') {
-                try { closeModal(); } catch(e) {}
-            }
-        } else {
-            alert('Something went wrong. Please try again.');
-        }
-    } catch (err) {
-        alert('Something went wrong. Please check your connection and try again.');
-    } finally {
-        if (submitBtn) submitBtn.disabled = false;
+    const waUrl = `https://wa.me/918445214371?text=${encodeURIComponent(lines.join('\n'))}`;
+
+    // Save inquiry in background (best-effort) without blocking WhatsApp popup
+    fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        keepalive: true
+    }).catch(() => {});
+
+    const popup = window.open(waUrl, '_blank');
+    if (!popup) {
+        window.location.href = waUrl;
+    }
+
+    form.reset();
+    if (typeof closeModal === 'function') {
+        try { closeModal(); } catch (e) {}
     }
 }
 
