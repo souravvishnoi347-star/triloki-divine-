@@ -54,7 +54,9 @@
                     <td>₹<%= pkg.price %></td>
                     <td>
                         <a href="/admin/package/edit/<%= pkg.id %>" class="btn btn-edit">Edit</a>
-                        <a href="/admin/package/delete/<%= pkg.id %>" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                        <form action="/admin/package/delete/<%= pkg.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure?')">
+                            <button type="submit" class="btn btn-delete" style="border: none; cursor: pointer;">Delete</button>
+                        </form>
                     </td>
                 </tr>
                 <% }) %>

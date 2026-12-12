@@ -80,7 +80,6 @@ if (helicopter && routePath && window.innerWidth > 768) {
     let lastTime = 0;
     let isPaused = false;
     let pauseStartTime = 0;
-    let direction = 1; // 1 for forward, -1 for backward
 
     function animateHelicopter(timestamp) {
         if (!lastTime) lastTime = timestamp;

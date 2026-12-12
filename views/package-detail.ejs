@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= pkg.title %> | Triloki Divine Journey</title>
     <link rel="icon" type="image/png" href="/assets/logo.png">
-    <meta name="description" content="Book the <%= pkg.title %> package. <%= pkg.duration %>, <%= pkg.route %>. Inclusions: <%= pkg.inclusions.replace(/\|/g, ', ') %>">
+    <meta name="description" content="Book the <%= pkg.title %> package. <%= pkg.duration %>, <%= pkg.route %>. Inclusions: <%= (pkg.inclusions || '').replace(/\|/g, ', ') %>">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css?v=3">
@@ -13,12 +13,15 @@
     
     <!-- JSON-LD Schema Markup for Tour -->
     <script type="application/ld+json">
-    {
+    <%
+      const cleanPrice = parseInt(String(pkg.price || '0').replace(/,/g, ''), 10);
+    %>
+    <%- JSON.stringify({
       "@context": "https://schema.org",
       "@type": "TouristTrip",
-      "name": "<%= pkg.title %>",
-      "description": "Book the <%= pkg.title %> package. <%= pkg.duration %>, <%= pkg.route %>.",
-      "image": "https://trilokigroup.in/assets/<%= pkg.cover_image %>",
+      "name": pkg.title,
+      "description": `Book the ${pkg.title} package. ${pkg.duration}, ${pkg.route}.`,
+      "image": `https://trilokigroup.in/assets/${pkg.cover_image}`,
       "provider": {
         "@type": "TravelAgency",
         "name": "Triloki Divine Journey"
@@ -26,10 +29,10 @@
       "offers": {
         "@type": "Offer",
         "priceCurrency": "INR",
-        "price": "<%= parseInt(pkg.price.replace(/,/g, '')) || pkg.price %>",
+        "price": cleanPrice || pkg.price,
         "availability": "https://schema.org/InStock"
       }
-    }
+    }) %>
     </script>
 </head>
 <body style="background-color: #f9f9f9; color: #333;">
@@ -182,7 +185,7 @@
                         <span class="current-price">₹<%= pkg.price %></span>
                         <% 
                         // Mock up a discount price for the design
-                        const priceNum = parseInt(pkg.price.replace(/,/g, ''));
+                        const priceNum = parseInt(String(pkg.price || '0').replace(/,/g, ''), 10);
                         const oldPrice = priceNum ? (priceNum + 6000).toLocaleString('en-IN') : pkg.price;
                         %>
                         <span class="old-price">₹<%= oldPrice %></span>
@@ -203,7 +206,7 @@
                             <strong>₹<%= pkg.price %></strong>
                         </div>
 
-                        <a href="#contact" class="btn primary-btn btn-full" style="padding: 15px; font-size: 1.1rem; margin-top: 20px;">Book Now</a>
+                        <button type="button" onclick="openModal(); return false;" class="btn primary-btn btn-full" style="padding: 15px; font-size: 1.1rem; margin-top: 20px; border: none; cursor: pointer;">Book Now</button>
                     </div>
                 </div>
             </div>
@@ -213,8 +216,32 @@
 
     <!-- Footer -->
     <footer id="contact" class="footer" style="padding: 40px 5%; background: var(--secondary); color: white; text-align: center; margin-top: 80px;">
+        <p style="margin-bottom: 10px;"><i class="fa-solid fa-phone"></i> <%= settings.phone %> &nbsp;|&nbsp; <i class="fa-solid fa-envelope"></i> <%= settings.email %></p>
         <p>&copy; 2026 Triloki hospitality. All rights reserved.</p>
     </footer>
+
+    <!-- Inquiry Modal -->
+    <div class="modal" id="inquiryModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>Request a Quote</h2>
+            <p>Fill out your details and our spiritual journey expert will contact you shortly.</p>
+            <form class="inquiry-form" onsubmit="handleInquirySubmit(event)">
+                <input type="text" name="name" placeholder="Full Name" required>
+                <input type="tel" name="phone" placeholder="Phone Number" required>
+                <input type="email" name="email" placeholder="Email Address">
+                <select name="package">
+                    <option value="">Select Package</option>
+                    <% if (typeof packages !== 'undefined' && packages) { packages.forEach(p => { %>
+                        <option value="<%= p.title %>" <%= p.id === pkg.id ? 'selected' : '' %>><%= p.title %></option>
+                    <% }); } %>
+                </select>
+                <button type="submit" class="cta-btn primary-btn submit-btn">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/script.js?v=3"></script>
 
     <!-- Tab Switching Script -->
     <script>

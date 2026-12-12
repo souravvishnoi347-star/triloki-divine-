@@ -61,7 +61,7 @@
             <div class="nav-announcement">
                 <span class="pulse-dot"></span>
                 <span class="announcement-text">Bookings Open for Char Dham Yatra 2026</span>
-                <a href="#" onclick="openModal()" class="announcement-link">Book Now <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#" onclick="openModal(); return false;" class="announcement-link">Book Now <i class="fa-solid fa-arrow-right"></i></a>
             </div>
 
             <div class="nav-actions">
@@ -104,7 +104,7 @@
         <div class="hero-content-modern">
             <h1 class="huge-title">
                 <span class="title-light">Triloki</span> Divine Journey
-                <span style="display:block; font-size: 0.35em; margin-top: 10px; font-weight: 400; opacity: 0.9;">Premium Heli Tours in Uttarakhand</span>
+                <span style="display:block; font-size: 0.35em; margin-top: 10px; font-weight: 400; opacity: 0.9;"><%= settings.hero_heading || "Premium Heli Tours in Uttarakhand" %></span>
             </h1>
             
             <div class="trust-badges">
@@ -244,8 +244,7 @@
             
             <button class="carousel-nav prev" id="revPrevBtn"><i class="fa-solid fa-chevron-left"></i></button>
             <button class="carousel-nav next" id="revNextBtn"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>   </div>
-
+        </div>
     </section>
     
     <!-- About Section -->
@@ -288,10 +287,9 @@
                 </a>
                 <p>Your trusted partner for premium spiritual journeys and luxury pilgrimage experiences across India.</p>
                 <div class="social-links">
-                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/trilokigroup/"><i class="fa-brands fa-instagram"></i></a> <a href="https://www.facebook.com/61575505050183/about/" target="_blank"><i class="fa-brands fa-facebook"></i></a> <a href="https://wa.me/918445214371" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
-                    <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://www.instagram.com/trilokigroup/" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/61575505050183/about/" target="_blank" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://wa.me/918445214371" target="_blank" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
             </div>
             <div class="footer-links">
@@ -341,7 +339,7 @@
     </div>
 
     </main>
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=3"></script>
 </body>
 </html>
 

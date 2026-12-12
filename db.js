@@ -58,10 +58,12 @@ db.serialize(() => {
     )`);
 
     // Seed default admin if not exists
-    db.get("SELECT * FROM Admins WHERE email = 'admin@triloki.in'", (err, row) => {
-        if (!row) {
-            const hash = bcrypt.hashSync('admin123', 10);
-            db.run("INSERT INTO Admins (email, password_hash) VALUES (?, ?)", ['admin@triloki.in', hash]);
+    const defaultAdminEmail = process.env.ADMIN_EMAIL || 'admin@triloki.in';
+    const defaultAdminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    db.get("SELECT * FROM Admins WHERE email = ?", [defaultAdminEmail], (err, row) => {
+        if (!err && !row) {
+            const hash = bcrypt.hashSync(defaultAdminPassword, 10);
+            db.run("INSERT INTO Admins (email, password_hash) VALUES (?, ?)", [defaultAdminEmail, hash]);
         }
     });
 
