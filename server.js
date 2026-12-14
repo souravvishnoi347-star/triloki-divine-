@@ -296,7 +296,7 @@ app.get('/admin/package/new', isAuthenticated, (req, res) => {
 
 app.post('/admin/package/new', isAuthenticated, upload.single('cover_image'), (req, res) => {
     const { title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes } = req.body;
-    const cover_image = req.file ? req.file.filename : 'hero.png';
+    const cover_image = req.file ? req.file.filename : 'chardham-heli.jpg';
 
     db.run(`INSERT INTO TourPackages (title, cover_image, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
