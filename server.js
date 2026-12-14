@@ -47,17 +47,28 @@ app.use(session({
     }
 }));
 
-// Configure Multer for Image Uploads
+const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+
+// Helper for resolving local assets vs full Vercel Blob URLs
+app.locals.assetUrl = (img) => {
+    if (!img) return '/assets/chardham-heli.jpg';
+    if (/^https?:\/\//i.test(img)) return img;
+    return '/assets/' + img.replace(/^\/+/, '');
+};
+
+// Configure Multer for Image Uploads (Vercel Blob when configured, else disk)
 const uploadDir = isVercel ? '/tmp/uploads' : path.join(__dirname, 'assets');
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        fs.mkdirSync(uploadDir, { recursive: true });
-        cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
-});
+const storage = hasBlobToken
+    ? multer.memoryStorage()
+    : multer.diskStorage({
+        destination: (req, file, cb) => {
+            fs.mkdirSync(uploadDir, { recursive: true });
+            cb(null, uploadDir);
+        },
+        filename: (req, file, cb) => {
+            cb(null, Date.now() + path.extname(file.originalname));
+        }
+    });
 const upload = multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024 },
@@ -68,6 +79,20 @@ const upload = multer({
         cb(new Error('Only image files are allowed'));
     }
 });
+
+async function saveUploadedImage(file) {
+    if (!file) return null;
+    if (hasBlobToken) {
+        const { put } = require('@vercel/blob');
+        const ext = path.extname(file.originalname || '.jpg') || '.jpg';
+        const blob = await put(`packages/${Date.now()}${ext}`, file.buffer, {
+            access: 'public',
+            contentType: file.mimetype
+        });
+        return blob.url;
+    }
+    return file.filename;
+}
 
 // Shared DB & Asset Helpers
 function getSettings(cb) {
@@ -224,6 +249,9 @@ app.get('/sitemap.xml', (req, res) => {
             { path: '/', changefreq: 'daily', priority: '1.0' },
             { path: '/charter-services', changefreq: 'weekly', priority: '0.8' },
             { path: '/chardham', changefreq: 'weekly', priority: '0.8' },
+            { path: '/kedarnath-helicopter-booking', changefreq: 'weekly', priority: '0.9' },
+            { path: '/do-dham-yatra', changefreq: 'weekly', priority: '0.9' },
+            { path: '/auli-tour-package', changefreq: 'weekly', priority: '0.9' },
             { path: '/testimonials', changefreq: 'weekly', priority: '0.7' },
             { path: '/about', changefreq: 'monthly', priority: '0.7' }
         ];
@@ -241,8 +269,65 @@ app.get('/sitemap.xml', (req, res) => {
     });
 });
 
-// -----------------------------------------
-// ADMIN AUTH ROUTES
+// SEO LANDING PAGES
+const SEO_PAGES = {
+    'kedarnath-helicopter-booking': {
+        slug: 'kedarnath-helicopter-booking',
+        title: 'Kedarnath Helicopter Booking 2026 | VIP Darshan & Same Day Packages | Triloki',
+        description: 'Book official Kedarnath Helicopter Yatra 2026 packages from Dehradun, Phata & Guptkashi with VIP Darshan, luxury stays, and 24x7 assistance.',
+        h1: 'Kedarnath Helicopter Booking 2026',
+        subtitle: 'Seamless aerial pilgrimage from Dehradun with VIP Darshan, priority shuttle transfers, and verified luxury hospitality.',
+        heroImage: 'chardham-heli.jpg',
+        filterFn: (p) => /kedarnath|char dham|do dham/i.test(p.title) && /heli/i.test(p.transport_badge || ''),
+        faqs: [
+            { q: 'How do I book Kedarnath Helicopter Yatra 2026 with Triloki?', a: 'Click Book Now on any helicopter package, submit your travel dates and passenger count, and our Dehradun aviation desk confirms seat availability immediately on WhatsApp.' },
+            { q: 'Is VIP Darshan included in Kedarnath Helicopter packages?', a: 'Yes, our Do Dham and Complete Char Dham helicopter packages include VIP Darshan assistance and priority ground transfers.' },
+            { q: 'What is the baggage limit for helicopter tours?', a: 'Passengers are allowed 5 kg of soft duffel baggage per person as per DGCA helicopter weight regulations.' }
+        ]
+    },
+    'do-dham-yatra': {
+        slug: 'do-dham-yatra',
+        title: 'Do Dham Yatra 2026 by Helicopter (Kedarnath & Badrinath) | Triloki Divine Journey',
+        description: 'Explore Kedarnath & Badrinath Do Dham Yatra 2026 packages — Same Day Express and 3N/4D Luxury Helicopter tours from Dehradun.',
+        h1: 'Do Dham Yatra 2026 — Kedarnath & Badrinath',
+        subtitle: 'Complete both sacred Dhams in comfort with same-day express or 3 Nights / 4 Days luxury helicopter itineraries.',
+        heroImage: 'dodham-heli.jpg',
+        filterFn: (p) => /do dham|char dham/i.test(p.title),
+        faqs: [
+            { q: 'Can I complete Do Dham Yatra in one day?', a: 'Yes! Our Do Dham Same Day (Express) package departs Dehradun in the morning and covers both Kedarnath and Badrinath VIP Darshan by evening.' },
+            { q: 'Where does the Do Dham helicopter tour start?', a: 'All helicopter packages depart from Sahastradhara Helipad, Dehradun with complimentary pickup/drop.' }
+        ]
+    },
+    'auli-tour-package': {
+        slug: 'auli-tour-package',
+        title: 'Auli Tour Package 2026 @ ₹10,999 | Snow, Ropeway & Himalayan Retreat | Triloki',
+        description: 'Book Auli Snow & Himalayan Retreat 3N/4D package starting at ₹10,999 per person from Haridwar/Rishikesh. Includes stay, meals & sightseeing.',
+        h1: 'Auli Snow & Himalayan Retreat — ₹10,999/-',
+        subtitle: 'Experience India’s premier ski & snow destination in Uttarakhand with mountain stays, Joshimath transfers, and Nanda Devi views.',
+        heroImage: 'auli-snow.jpg',
+        filterFn: (p) => /auli/i.test(p.title),
+        faqs: [
+            { q: 'What is the price of the Auli tour package?', a: 'Our 3 Nights / 4 Days Auli Snow & Himalayan Retreat starts at ₹10,999 per person on double sharing.' },
+            { q: 'Where is the pickup for the Auli package?', a: 'Pickup and drop are provided from Haridwar or Rishikesh, covering Joshimath, Auli Artificial Lake, and Narsingh Temple.' }
+        ]
+    }
+};
+
+Object.values(SEO_PAGES).forEach(page => {
+    app.get('/' + page.slug, (req, res) => {
+        getSettings(settings => {
+            getPackages(allPackages => {
+                const matched = allPackages.filter(page.filterFn);
+                res.render('seo-landing', {
+                    settings,
+                    page,
+                    packages: matched.length ? matched : allPackages,
+                    allPackages
+                });
+            });
+        });
+    });
+});
 // -----------------------------------------
 
 app.get('/admin/login', (req, res) => {
@@ -294,13 +379,19 @@ app.get('/admin/package/new', isAuthenticated, (req, res) => {
     res.render('admin-form', { pkg: null });
 });
 
-app.post('/admin/package/new', isAuthenticated, upload.single('cover_image'), (req, res) => {
-    const { title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes } = req.body;
-    const cover_image = req.file ? req.file.filename : 'chardham-heli.jpg';
+app.post('/admin/package/new', isAuthenticated, upload.single('cover_image'), async (req, res) => {
+    const { title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images } = req.body;
+    let cover_image = 'chardham-heli.jpg';
+    try {
+        if (req.file) cover_image = await saveUploadedImage(req.file);
+    } catch (uploadErr) {
+        console.error('Upload error:', uploadErr);
+        return res.status(500).send('Failed to upload image');
+    }
 
-    db.run(`INSERT INTO TourPackages (title, cover_image, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [title, cover_image, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes],
+    db.run(`INSERT INTO TourPackages (title, cover_image, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [title, cover_image, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images || ''],
         function(err) {
             if (err) {
                 console.error('Error creating package:', err);
@@ -318,16 +409,23 @@ app.get('/admin/package/edit/:id', isAuthenticated, (req, res) => {
     });
 });
 
-app.post('/admin/package/edit/:id', isAuthenticated, upload.single('cover_image'), (req, res) => {
-    const { title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes } = req.body;
+app.post('/admin/package/edit/:id', isAuthenticated, upload.single('cover_image'), async (req, res) => {
+    const { title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images } = req.body;
     let query, params;
 
     if (req.file) {
-        query = `UPDATE TourPackages SET title=?, cover_image=?, transport_badge=?, duration=?, route=?, price=?, inclusions=?, itinerary_details=?, category=?, exclusions=?, important_notes=? WHERE id=?`;
-        params = [title, req.file.filename, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, req.params.id];
+        let uploadedImg;
+        try {
+            uploadedImg = await saveUploadedImage(req.file);
+        } catch (uploadErr) {
+            console.error('Upload error:', uploadErr);
+            return res.status(500).send('Failed to upload image');
+        }
+        query = `UPDATE TourPackages SET title=?, cover_image=?, transport_badge=?, duration=?, route=?, price=?, inclusions=?, itinerary_details=?, category=?, exclusions=?, important_notes=?, gallery_images=? WHERE id=?`;
+        params = [title, uploadedImg, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images || '', req.params.id];
     } else {
-        query = `UPDATE TourPackages SET title=?, transport_badge=?, duration=?, route=?, price=?, inclusions=?, itinerary_details=?, category=?, exclusions=?, important_notes=? WHERE id=?`;
-        params = [title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, req.params.id];
+        query = `UPDATE TourPackages SET title=?, transport_badge=?, duration=?, route=?, price=?, inclusions=?, itinerary_details=?, category=?, exclusions=?, important_notes=?, gallery_images=? WHERE id=?`;
+        params = [title, transport_badge, duration, route, price, inclusions, itinerary_details, category, exclusions, important_notes, gallery_images || '', req.params.id];
     }
 
     db.run(query, params, function(err) {

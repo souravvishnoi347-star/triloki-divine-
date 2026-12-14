@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= page.title %></title>
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <meta name="description" content="<%= page.description %>">
+    <link rel="canonical" href="https://trilokigroup.in/<%= page.slug %>">
+
+    <meta property="og:title" content="<%= page.title %>">
+    <meta property="og:description" content="<%= page.description %>">
+    <meta property="og:image" content="https://trilokigroup.in/assets/<%= page.heroImage %>">
+    <meta property="og:url" content="https://trilokigroup.in/<%= page.slug %>">
+    <meta property="og:type" content="website">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/style.css?v=3">
+    <link rel="stylesheet" href="/premium.css?v=3">
+
+    <script type="application/ld+json">
+    <%- JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": page.faqs.map(f => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    }) %>
+    </script>
+</head>
+<body>
+    <header class="top-nav-container">
+        <div class="nav-top">
+            <a href="/" class="logo">
+                <img src="/assets/logo.png" alt="Triloki Divine Journey">
+            </a>
+            <div class="nav-announcement">
+                <span class="pulse-dot"></span>
+                <span class="announcement-text">Bookings Open for 2026</span>
+                <a href="#" onclick="openModal(); return false;" class="announcement-link">Book Now <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="nav-actions">
+                <a href="https://wa.me/918445214371" target="_blank" class="social-icon" style="width: 38px; height: 38px; padding: 0; justify-content: center;"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div class="nav-bottom border-bottom">
+            <div class="nav-bottom-scroll container">
+                <a href="/#premium-heli-packages" class="emoji-link">🚁 Heli Tours</a>
+                <a href="/#mixed-journeys" class="emoji-link">🚍 Road Tours</a>
+                <a href="/charter-services" class="emoji-link">🚁✨ VIP Charter</a>
+                <a href="/chardham" class="emoji-link">🏔️ Char Dham</a>
+                <a href="/testimonials" class="emoji-link">🤝 Testimonials</a>
+                <a href="/about" class="emoji-link">📌 About Us</a>
+            </div>
+        </div>
+    </header>
+
+    <section style="background: linear-gradient(rgba(10,25,47,0.75), rgba(10,25,47,0.85)), url('/assets/<%= page.heroImage %>') center/cover; padding: 150px 5% 80px; text-align: center; color: #fff;">
+        <div style="max-width: 850px; margin: 0 auto;">
+            <h1 style="font-size: 2.8rem; margin-bottom: 16px; color: #fff;"><%= page.h1 %></h1>
+            <p style="font-size: 1.15rem; opacity: 0.92; line-height: 1.7; margin-bottom: 28px;"><%= page.subtitle %></p>
+            <button type="button" onclick="openModal()" class="btn primary-btn" style="border: none; cursor: pointer; padding: 14px 28px; font-size: 1.05rem;">Book Now on WhatsApp</button>
+        </div>
+    </section>
+
+    <section class="premium-packages-section">
+        <div class="section-header">
+            <h2>Recommended Packages</h2>
+            <p>Verified stays, transparent pricing, and 24x7 local support.</p>
+        </div>
+        <div class="premium-grid">
+            <% packages.forEach(pkg => { %>
+            <div class="premium-card">
+                <div class="premium-card-img-wrapper">
+                    <div class="premium-card-bg" style="background-image: url('<%= assetUrl(pkg.cover_image) %>');"></div>
+                    <div class="premium-badges">
+                        <span class="badge transport" style="background: <%= pkg.transport_badge === 'Helicopter' ? '#ff5e00' : '#1a237e' %>; color: white;">
+                            <%= pkg.transport_badge %>
+                        </span>
+                    </div>
+                </div>
+                <div class="premium-card-content">
+                    <h3><%= pkg.title %></h3>
+                    <div class="premium-details">
+                        <p><i class="fa-regular fa-clock"></i> <%= pkg.duration %></p>
+                        <p><i class="fa-solid fa-route"></i> <%= pkg.route %></p>
+                    </div>
+                    <ul class="premium-inclusions">
+                        <% (pkg.inclusions || '').split('|').forEach(inc => { %>
+                        <li><i class="fa-solid fa-check"></i> <%= inc %></li>
+                        <% }) %>
+                    </ul>
+                    <div class="premium-footer">
+                        <div class="premium-price">₹<%= pkg.price %> <span>per person</span></div>
+                        <a href="/package/<%= pkg.id %>" class="btn primary-btn btn-full">View Full Itinerary</a>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="about-section" style="background: #f8f9fa; padding: 60px 5%;">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <div class="divider"></div>
+        </div>
+        <div style="max-width: 850px; margin: 0 auto; display: grid; gap: 14px;">
+            <% page.faqs.forEach(faq => { %>
+            <details style="background: #fff; padding: 18px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); cursor: pointer;">
+                <summary style="font-weight: 600; font-size: 1.05rem; color: var(--secondary);"><%= faq.q %></summary>
+                <p style="margin-top: 10px; color: var(--text-muted); line-height: 1.7;"><%= faq.a %></p>
+            </details>
+            <% }) %>
+        </div>
+    </section>
+
+    <footer id="contact" class="footer">
+        <div class="footer-bottom">
+            <p><i class="fa-solid fa-phone"></i> <%= settings.phone %> &nbsp;|&nbsp; <i class="fa-solid fa-envelope"></i> <%= settings.email %></p>
+            <p style="margin-top: 8px;">&copy; 2026 Triloki hospitality. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="inquiryModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>Request a Quote</h2>
+            <p>Fill out your details and our spiritual journey expert will contact you shortly.</p>
+            <form class="inquiry-form" onsubmit="handleInquirySubmit(event)">
+                <input type="text" name="name" placeholder="Full Name" required>
+                <input type="tel" name="phone" placeholder="Phone Number" required>
+                <input type="email" name="email" placeholder="Email Address">
+                <select name="package">
+                    <option value="">Select Package</option>
+                    <% (allPackages || []).forEach(p => { %>
+                        <option value="<%= p.title %>"><%= p.title %></option>
+                    <% }); %>
+                </select>
+                <button type="submit" class="cta-btn primary-btn submit-btn">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/script.js?v=5"></script>
+</body>
+</html>

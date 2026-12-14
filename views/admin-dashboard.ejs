@@ -48,7 +48,7 @@
             <tbody>
                 <% packages.forEach(pkg => { %>
                 <tr>
-                    <td><img src="/assets/<%= pkg.cover_image %>" width="60" style="border-radius: 4px;"></td>
+                    <td><img src="<%= assetUrl(pkg.cover_image) %>" width="60" style="border-radius: 4px;"></td>
                     <td><strong><%= pkg.title %></strong></td>
                     <td><%= pkg.category %></td>
                     <td>₹<%= pkg.price %></td>

@@ -21,7 +21,7 @@
       "@type": "TouristTrip",
       "name": pkg.title,
       "description": `Book the ${pkg.title} package. ${pkg.duration}, ${pkg.route}.`,
-      "image": `https://trilokigroup.in/assets/${pkg.cover_image}`,
+      "image": assetUrl(pkg.cover_image).startsWith('http') ? assetUrl(pkg.cover_image) : ('https://trilokigroup.in' + assetUrl(pkg.cover_image)),
       "provider": {
         "@type": "TravelAgency",
         "name": "Triloki Divine Journey"
@@ -63,11 +63,18 @@
 
         <!-- Image Gallery Grid -->
         <div class="gallery-grid">
-            <img src="/assets/<%= pkg.cover_image %>" alt="<%= pkg.title %>" class="gallery-main">
-                <img src="/assets/new/yamontri.jpeg" alt="Yamunotri">
-                <img src="/assets/new/gangotri.jpeg" alt="Gangotri">
-                <img src="/assets/new/kedarnath.jpeg" alt="Kedarnath">
-                <img src="/assets/new/badrinath.jpeg" alt="Badrinath">
+            <img src="<%= assetUrl(pkg.cover_image) %>" alt="<%= pkg.title %>" class="gallery-main">
+            <%
+              const fallbackGallery = /auli/i.test(pkg.title)
+                ? ['auli-snow.jpg', 'charter-hero.jpg', 'about-team.jpg', 'dodham-heli.jpg']
+                : ['new/yamontri.jpeg', 'new/gangotri.jpeg', 'new/kedarnath.jpeg', 'new/badrinath.jpeg'];
+              const galleryList = (pkg.gallery_images && pkg.gallery_images.trim())
+                ? pkg.gallery_images.split('|').map(s => s.trim()).filter(Boolean).slice(0, 4)
+                : fallbackGallery;
+              galleryList.forEach((gImg, i) => {
+            %>
+                <img src="<%= assetUrl(gImg) %>" alt="<%= pkg.title %> Photo <%= i + 1 %>">
+            <% }); %>
         </div>
 
         <!-- Layout: Content & Sidebar -->

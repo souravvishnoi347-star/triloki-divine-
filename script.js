@@ -172,6 +172,60 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Homepage Package Filter & Search Logic
+    const filterBtns = document.querySelectorAll('.pkg-filter-btn');
+    const searchInput = document.getElementById('pkgSearchInput');
+    const pkgCards = document.querySelectorAll('.premium-card[data-transport]');
+
+    if (filterBtns.length && pkgCards.length) {
+        let activeFilter = 'all';
+
+        const applyFilters = () => {
+            const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            pkgCards.forEach(card => {
+                const transport = card.getAttribute('data-transport') || '';
+                const price = parseInt(card.getAttribute('data-price') || '0', 10);
+                const title = card.getAttribute('data-title') || '';
+
+                let matchesFilter = true;
+                if (activeFilter === 'budget') {
+                    matchesFilter = price > 0 && price <= 50000;
+                } else if (activeFilter !== 'all') {
+                    matchesFilter = transport === activeFilter;
+                }
+
+                const matchesSearch = !q || title.includes(q);
+                card.style.display = (matchesFilter && matchesSearch) ? '' : 'none';
+            });
+
+            // Hide empty package sections
+            document.querySelectorAll('.premium-packages-section').forEach(sec => {
+                const cardsInSec = sec.querySelectorAll('.premium-card[data-transport]');
+                if (!cardsInSec.length) return;
+                const anyVisible = Array.from(cardsInSec).some(c => c.style.display !== 'none');
+                sec.style.display = anyVisible ? '' : 'none';
+            });
+        };
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-filter') || 'all';
+                filterBtns.forEach(b => {
+                    const isAct = b === btn;
+                    b.classList.toggle('active', isAct);
+                    b.style.background = isAct ? '#ff5e00' : '#f8f9fa';
+                    b.style.color = isAct ? '#fff' : '#333';
+                    b.style.borderColor = isAct ? '#ff5e00' : '#ddd';
+                });
+                applyFilters();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+    }
 });
 
 function handleInquirySubmit(event) {

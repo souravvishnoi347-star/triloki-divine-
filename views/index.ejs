@@ -117,6 +117,21 @@
         </div>
     </section>
 
+
+    <!-- Package Filter Bar -->
+    <section class="pkg-filter-bar" style="padding: 35px 5% 10px; max-width: 1200px; margin: 0 auto;">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #fff; padding: 16px 20px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.06); border: 1px solid #eee;">
+            <div class="filter-pills" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" class="pkg-filter-btn active" data-filter="all" style="padding: 8px 16px; border-radius: 999px; border: 1px solid #ff5e00; background: #ff5e00; color: #fff; font-weight: 600; cursor: pointer;">All Packages</button>
+                <button type="button" class="pkg-filter-btn" data-filter="Helicopter" style="padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #f8f9fa; color: #333; font-weight: 500; cursor: pointer;">🚁 Helicopter</button>
+                <button type="button" class="pkg-filter-btn" data-filter="Road" style="padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #f8f9fa; color: #333; font-weight: 500; cursor: pointer;">🚍 Road Tours</button>
+                <button type="button" class="pkg-filter-btn" data-filter="Road+Heli" style="padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #f8f9fa; color: #333; font-weight: 500; cursor: pointer;">✨ Road + Heli</button>
+                <button type="button" class="pkg-filter-btn" data-filter="budget" style="padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #f8f9fa; color: #333; font-weight: 500; cursor: pointer;">💰 Under ₹50,000</button>
+            </div>
+            <input type="search" id="pkgSearchInput" placeholder="Search Kedarnath, Auli, Do Dham..." style="padding: 10px 16px; border-radius: 999px; border: 1px solid #ddd; min-width: 240px; font-family: inherit; outline: none;">
+        </div>
+    </section>
+
     <!-- Premium Helicopter Packages -->
     <section id="premium-heli-packages" class="premium-packages-section">
         <div class="section-header">
@@ -125,9 +140,9 @@
         </div>
         <div class="premium-grid">
             <% packages.filter(p => p.category === 'Premium Heli').forEach(pkg => { %>
-            <div class="premium-card">
+            <div class="premium-card" data-transport="<%= pkg.transport_badge %>" data-price="<%= parseInt(String(pkg.price || '0').replace(/,/g, ''), 10) %>" data-title="<%= (pkg.title + ' ' + pkg.route).toLowerCase() %>">
                 <div class="premium-card-img-wrapper">
-                    <div class="premium-card-bg" style="background-image: url('assets/<%= pkg.cover_image %>');"></div>
+                    <div class="premium-card-bg" style="background-image: url('<%= assetUrl(pkg.cover_image) %>');"></div>
                     <div class="premium-badges">
                         <span class="badge transport" style="background: <%= pkg.transport_badge === 'Helicopter' ? '#ff5e00' : '#1a237e' %>; color: white;">
                             <i class="fa-solid fa-helicopter"></i> <%= pkg.transport_badge %>
@@ -164,9 +179,9 @@
         </div>
         <div class="premium-grid">
             <% packages.filter(p => p.category === 'Mixed').forEach(pkg => { %>
-            <div class="premium-card">
+            <div class="premium-card" data-transport="<%= pkg.transport_badge %>" data-price="<%= parseInt(String(pkg.price || '0').replace(/,/g, ''), 10) %>" data-title="<%= (pkg.title + ' ' + pkg.route).toLowerCase() %>">
                 <div class="premium-card-img-wrapper">
-                    <div class="premium-card-bg" style="background-image: url('assets/<%= pkg.cover_image %>');"></div>
+                    <div class="premium-card-bg" style="background-image: url('<%= assetUrl(pkg.cover_image) %>');"></div>
                     <div class="premium-badges">
                         <span class="badge transport" style="background: <%= pkg.transport_badge === 'Road' ? '#1a237e' : (pkg.transport_badge === 'Road+Heli' ? '#d4af37' : '#ff5e00') %>; color: <%= pkg.transport_badge === 'Road+Heli' ? '#1a237e' : 'white' %>;">
                             By <%= pkg.transport_badge.replace('+', ' & ') %>
@@ -278,6 +293,53 @@
         </div>
     </section>
 
+
+    <!-- FAQ Section (SEO + Trust) -->
+    <section id="faq" class="about-section" style="background: #f8f9fa; padding: 70px 5%;">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <div class="divider"></div>
+            <p class="about-subtitle">Everything you need to know about Char Dham Helicopter & Himalayan Tours.</p>
+        </div>
+        <div style="max-width: 850px; margin: 0 auto; display: grid; gap: 14px;">
+            <details style="background: #fff; padding: 18px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); cursor: pointer;">
+                <summary style="font-weight: 600; font-size: 1.05rem; color: var(--secondary);">How do I book Char Dham or Kedarnath Helicopter Yatra 2026?</summary>
+                <p style="margin-top: 10px; color: var(--text-muted); line-height: 1.7;">Click "Book Now" on any package, enter your name and phone number, and our team will connect with you on WhatsApp (+91 8445214371) with live seat availability and itinerary details.</p>
+            </details>
+            <details style="background: #fff; padding: 18px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); cursor: pointer;">
+                <summary style="font-weight: 600; font-size: 1.05rem; color: var(--secondary);">Are VIP Darshan and luxury stays included in Helicopter packages?</summary>
+                <p style="margin-top: 10px; color: var(--text-muted); line-height: 1.7;">Yes, our Do Dham and Complete Char Dham Helicopter packages include VIP Darshan assistance, priority ground transfers, meals, and verified premium hotels.</p>
+            </details>
+            <details style="background: #fff; padding: 18px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); cursor: pointer;">
+                <summary style="font-weight: 600; font-size: 1.05rem; color: var(--secondary);">Do you offer custom Uttarakhand & Auli tour packages?</summary>
+                <p style="margin-top: 10px; color: var(--text-muted); line-height: 1.7;">Yes! Apart from Char Dham, we offer our popular Auli Snow & Himalayan Retreat starting at ₹10,999 per person as well as private VIP helicopter charters.</p>
+            </details>
+        </div>
+        <script type="application/ld+json">
+        <%- JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I book Char Dham or Kedarnath Helicopter Yatra 2026?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Click Book Now on any package, enter your name and phone number, and our team will connect on WhatsApp (+91 8445214371) with live seat availability." }
+            },
+            {
+              "@type": "Question",
+              "name": "Are VIP Darshan and luxury stays included in Helicopter packages?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, our Do Dham and Complete Char Dham Helicopter packages include VIP Darshan assistance, priority ground transfers, meals, and verified premium hotels." }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you offer custom Uttarakhand & Auli tour packages?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, we offer the Auli Snow & Himalayan Retreat starting at ₹10,999 per person as well as private VIP helicopter charters." }
+            }
+          ]
+        }) %>
+        </script>
+    </section>
+
     <!-- Footer -->
     <footer id="contact" class="footer">
         <div class="footer-grid">
@@ -299,6 +361,9 @@
                     <li><a href="/#mixed-journeys">Char Dham Packages</a></li>
                     <li><a href="/#premium-heli-packages">Heli Tours</a></li>
                         <li><a href="/charter-services">VIP Charter Services</a></li>
+                    <li><a href="/kedarnath-helicopter-booking">Kedarnath Heli Booking</a></li>
+                    <li><a href="/do-dham-yatra">Do Dham Yatra</a></li>
+                    <li><a href="/auli-tour-package">Auli Tour Package</a></li>
                     <li><a href="/about">About Us</a></li>
                 </ul>
             </div>
@@ -339,7 +404,7 @@
     </div>
 
     </main>
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
 
